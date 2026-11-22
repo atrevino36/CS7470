@@ -3,62 +3,95 @@ import time
 import random
 
 # Initialize screen
-thumby.display.setFPS(10)
+thumby.display.setFPS(4)
 
-# Game variables
-snake = [[32, 20], [28, 20], [24, 20]]  # List of [x, y] coordinates
-dx, dy = 4, 0                           # Movement direction (4px grid)
-food = [random.randint(2, 66) & ~3, random.randint(2, 36) & ~3]
-score = 0
-game_over = False
+# Start Screen
+thumby.display.fill(0)
+thumby.display.drawText("SNAKE GAME", 3, 2, 1)
+thumby.display.drawText("Start?", 18, 16, 1)
+thumby.display.drawText("Press A/B", 6, 29, 1)
+thumby.display.update()
 
-while not game_over:
+# Wait for A or B to be released
+while thumby.buttonA.pressed() or thumby.buttonB.pressed():
+    time.sleep(0.05)
+
+# Wait for A or B to start
+while not (thumby.buttonA.pressed() or thumby.buttonB.pressed()):
+    time.sleep(0.05)
+
+while True:
+
+    # Countdown before starting the game
+    for count in [3, 2, 1]:
+        thumby.display.fill(0)
+        thumby.display.drawText("Starting...", 0, 5, 1)
+        thumby.display.drawText(str(count), 33, 20, 1)
+        thumby.display.update()
+        time.sleep(1)
+
+    # Game variables
+    snake = [[32, 20], [28, 20], [24, 20]]  # List of [x, y] coordinates
+    dx, dy = 4, 0                           # Movement direction (4px grid)
+    food = [random.randint(2, 66) & ~3, random.randint(2, 36) & ~3]
+    score = 0
+    game_over = False
+
+    while not game_over:
+        thumby.display.fill(0)
+
+        # Handle D-pad input
+        if thumby.buttonU.pressed() and dy == 0:
+            dx, dy = 0, -4
+        elif thumby.buttonD.pressed() and dy == 0:
+            dx, dy = 0, 4
+        elif thumby.buttonL.pressed() and dx == 0:
+            dx, dy = -4, 0
+        elif thumby.buttonR.pressed() and dx == 0:
+            dx, dy = 4, 0
+
+        # Calculate new head position
+        new_head = [snake[0][0] + dx, snake[0][1] + dy]
+
+        # Check wall collisions (72x40 screen)
+        if new_head[0] < 0 or new_head[0] >= 72 or new_head[1] < 0 or new_head[1] >= 40:
+            game_over = True
+
+        # Check self collision
+        if new_head in snake:
+            game_over = True
+
+        snake.insert(0, new_head)
+
+        # Check food collision
+        if abs(new_head[0] - food[0]) < 4 and abs(new_head[1] - food[1]) < 4:
+            score += 1
+            # Spawn new food aligned to grid
+            food = [random.randint(1, 16) * 4, random.randint(1, 9) * 4]
+        else:
+            snake.pop()
+
+        # Draw food
+        thumby.display.drawFilledRectangle(food[0], food[1], 3, 3, 1)
+
+        # Draw snake
+        for segment in snake:
+            thumby.display.drawFilledRectangle(segment[0], segment[1], 3, 3, 1)
+
+        # Update display
+        thumby.display.update()
+
+    # Game Over Screen
     thumby.display.fill(0)
-
-    # Handle D-pad input
-    if thumby.buttonU.pressed() and dy == 0:
-        dx, dy = 0, -4
-    elif thumby.buttonD.pressed() and dy == 0:
-        dx, dy = 0, 4
-    elif thumby.buttonL.pressed() and dx == 0:
-        dx, dy = -4, 0
-    elif thumby.buttonR.pressed() and dx == 0:
-        dx, dy = 4, 0
-
-    # Calculate new head position
-    new_head = [snake[0][0] + dx, snake[0][1] + dy]
-
-    # Check wall collisions (72x40 screen)
-    if new_head[0] < 0 or new_head[0] >= 72 or new_head[1] < 0 or new_head[1] >= 40:
-        game_over = True
-
-    # Check self collision
-    if new_head in snake:
-        game_over = True
-
-    snake.insert(0, new_head)
-
-    # Check food collision
-    if abs(new_head[0] - food[0]) < 4 and abs(new_head[1] - food[1]) < 4:
-        score += 1
-        # Spawn new food aligned to grid
-        food = [random.randint(1, 16) * 4, random.randint(1, 9) * 4]
-    else:
-        snake.pop()
-
-    # Draw food
-    thumby.display.drawFilledRectangle(food[0], food[1], 3, 3, 1)
-
-    # Draw snake
-    for segment in snake:
-        thumby.display.drawFilledRectangle(segment[0], segment[1], 3, 3, 1)
-
-    # Update display
+    thumby.display.drawText("GAME OVER", 6, 4, 1)
+    thumby.display.drawText("Score:" + str(score), 12, 17, 1)
+    thumby.display.drawText("A: Restart", 3, 29, 1)
     thumby.display.update()
 
-# Game Over Screen
-thumby.display.fill(0)
-thumby.display.drawText("GAME OVER", 6, 8, 1)
-thumby.display.drawText("Score:" + str(score), 12, 22, 1)
-thumby.display.update()
-time.sleep(2)
+    # Wait for A to be released
+    while thumby.buttonA.pressed():
+        time.sleep(0.05)
+
+    # Wait for A to restart
+    while not thumby.buttonA.pressed():
+        time.sleep(0.05)
