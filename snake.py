@@ -28,8 +28,12 @@ while True:
         thumby.display.drawText("Starting...", 0, 5, 1)
         thumby.display.drawText(str(count), 33, 20, 1)
         thumby.display.update()
+        thumby.audio.play(700, 100)
         time.sleep(1)
 
+    #Game starts
+    thumby.audio.play(1200, 200)
+    
     # Game variables
     snake = [[32, 20], [28, 20], [24, 20]]  # List of [x, y] coordinates
     dx, dy = 4, 0                           # Movement direction (4px grid)
@@ -66,6 +70,7 @@ while True:
         # Check food collision
         if abs(new_head[0] - food[0]) < 4 and abs(new_head[1] - food[1]) < 4:
             score += 1
+            thumby.audio.play(1000, 100)
             # Spawn new food aligned to grid
             food = [random.randint(1, 16) * 4, random.randint(1, 9) * 4]
         else:
@@ -82,6 +87,7 @@ while True:
         thumby.display.update()
 
     # Game Over Screen
+    thumby.audio.play(300, 300)
     thumby.display.fill(0)
     thumby.display.drawText("GAME OVER", 6, 4, 1)
     thumby.display.drawText("Score:" + str(score), 12, 17, 1)
