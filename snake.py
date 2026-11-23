@@ -31,13 +31,20 @@ while True:
         thumby.audio.play(700, 100)
         time.sleep(1)
 
-    #Game starts
+	#Game starts
     thumby.audio.play(1200, 200)
     
     # Game variables
     snake = [[32, 20], [28, 20], [24, 20]]  # List of [x, y] coordinates
     dx, dy = 4, 0                           # Movement direction (4px grid)
-    food = [random.randint(2, 66) & ~3, random.randint(2, 36) & ~3]
+    
+    #Generate initial food
+    food = [random.randint(0, 17) * 4, random.randint(0, 9) * 4]
+    
+    #Making sure food doesnt appear on the snake 
+    while food in snake:
+        food = [random.randint(0,17) * 4, random.randint(0,9) *4]
+
     score = 0
     game_over = False
 
@@ -60,10 +67,17 @@ while True:
         # Check wall collisions (72x40 screen)
         if new_head[0] < 0 or new_head[0] >= 72 or new_head[1] < 0 or new_head[1] >= 40:
             game_over = True
+            break
 
         # Check self collision
-        if new_head in snake:
-            game_over = True
+        if new_head == food:
+            if new_head in snake:
+                game_over = True
+                break
+        else:
+            if new_head in snake[:-1]:
+                game_over = True
+                break
 
         snake.insert(0, new_head)
 
@@ -71,8 +85,19 @@ while True:
         if abs(new_head[0] - food[0]) < 4 and abs(new_head[1] - food[1]) < 4:
             score += 1
             thumby.audio.play(1000, 100)
+            
+            #Check if snake fills the entire screen
+            if len(snake) == 180:
+                game_over = True
+                break
+            
             # Spawn new food aligned to grid
-            food = [random.randint(1, 16) * 4, random.randint(1, 9) * 4]
+            food = [random.randint(0, 17) * 4, random.randint(0, 9) * 4]
+            
+            #Making sure food doesnt appear on the snake
+            while food in snake:
+                food = [random.randint(0, 17) * 4, random.randint(0, 9) * 4]
+                
         else:
             snake.pop()
 
